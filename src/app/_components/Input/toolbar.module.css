@@ -1,0 +1,110 @@
+.editorContent {
+  line-height: 1.5rem;
+}
+.editorContent :global(h1) {
+  font-size: 2rem;
+  font-weight: bold;
+  margin: 1rem 0;
+}
+
+.editorContent :global(h2) {
+  font-size: 1.75rem;
+  font-weight: bold;
+  margin: 1rem 0;
+}
+
+.editorContent :global(h3) {
+  font-size: 1.5rem;
+  font-weight: bold;
+  margin: 0.75rem 0;
+}
+
+.editorContent :global(h4) {
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin: 0.75rem 0;
+}
+
+.editorContent :global(h5) {
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin: 0.5rem 0;
+}
+
+.editorContent :global(h6) {
+  font-size: 1rem;
+  font-weight: 600;
+  margin: 0.5rem 0;
+}
+
+.editorContent :global(p) {
+  font-size: 1rem;
+  line-height: 1.6;
+  margin-bottom: 1rem;
+}
+
+.editorContent :global(a) {
+  color: #3b82f6;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.editorContent :global(strong) {
+  font-weight: 700;
+}
+
+.editorContent :global(em) {
+  font-style: italic;
+}
+
+.editorContent :global(u) {
+  text-decoration: underline;
+}
+
+.editorContent :global(blockquote) {
+  border-left: 4px solid #ccc;
+  padding-left: 1rem;
+  color: #666;
+  font-style: italic;
+  margin: 1rem 0;
+}
+
+.editorContent :global(code) {
+  background-color: #f4f4f4;
+  font-family: monospace;
+  padding: 0.2rem 0.4rem;
+  border-radius: 4px;
+  font-size: 0.95rem;
+}
+
+.editorContent :global(pre) {
+  background-color: #1e1e1e;
+  color: #f8f8f2;
+  padding: 1rem;
+  overflow-x: auto;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  font-family: "Courier New", Courier, monospace;
+}
+
+.editorContent :global(ul) {
+  list-style: disc;
+  padding-left: 1.5rem;
+  margin-bottom: 1rem;
+}
+
+.editorContent :global(ol) {
+  list-style: decimal;
+  padding-left: 1.5rem;
+  margin-bottom: 1rem;
+}
+
+.editorContent :global(li) {
+  margin-bottom: 0.5rem;
+}
+
+.editorContent :global(hr) {
+  border: none;
+  border-top: 1px solid #ccc;
+  margin: 1.5rem 0;
+}

@@ -1,0 +1,63 @@
+.toolbarContainer {
+  padding: 0.75rem 1rem;
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  border: 1px solid #e5e7eb; /* Tailwind's border-gray-200 */
+}
+
+.toolbarButtons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem; /* gap-5 */
+  width: 100%;
+  align-items: center;
+}
+
+.icon {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.activeButton {
+  background-color: #0369a1; /* bg-sky-700 */
+  color: white;
+  padding: 0.5rem;
+  border-radius: 0.5rem;
+}
+
+.inactiveButton {
+  color: #38bdf8; /* text-sky-400 */
+  background-color: transparent;
+}
+
+.inactiveButton:hover {
+  background-color: #0369a1;
+  color: white;
+  padding: 0.5rem;
+  border-radius: 0.5rem;
+}
+
+.colorButton {
+  color: #38bdf8;
+  background-color: transparent;
+  padding: 0.5rem;
+  border-radius: 0.5rem;
+}
+
+.colorButton:hover {
+  background-color: #0369a1;
+  color: white;
+}
+
+.utilityButton {
+  color: #38bdf8;
+  background-color: transparent;
+  padding: 0.25rem;
+  border-radius: 0.5rem;
+}
+
+.utilityButton:hover {
+  background-color: #0369a1;
+  color: white;
+}
