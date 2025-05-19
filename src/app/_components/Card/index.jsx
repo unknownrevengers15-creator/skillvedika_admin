@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import Link from "next/link"; // Import Link for Next.js routing
+import Link from "next/link" // Import Link for Next.js routing
 
 const Card = ({
   title,
