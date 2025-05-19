@@ -1,12 +1,13 @@
 "use client";
 
 import { toast } from "react-hot-toast";
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import Table from "../../../_components/Table";
 import { fetchWithAuth } from "../../../_services/config";
 import { formatedDate } from "../../../_utils/utils";
 import ConfirmationModal from "../../../_components/Modal/ConfirmationModal";
 import { useRouter } from "next/navigation";
+import LoadingSvg from "../../../_components/LoadingSvg";
 
 const AllCoursesPage = () => {
   const router = useRouter();
@@ -38,6 +39,7 @@ const AllCoursesPage = () => {
       }
     } catch (err) {
       toast.error("Something went wrong");
+      console.log(err);
     } finally {
       setIsLoading(false);
     }
@@ -45,6 +47,7 @@ const AllCoursesPage = () => {
 
   useEffect(() => {
     fetchDataFromAPI(currentPage);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentPage]);
 
   const handleEdit = (course) => {
@@ -76,27 +79,13 @@ const AllCoursesPage = () => {
       }
     } catch (error) {
       toast.error("Failed to delete course", { id: toastId });
+      console.log(error);
     }
   };
 
   const totalPages = Math.ceil(totalItems / itemsPerPage);
 
-  if (isLoading) {
-    return (
-      <div className="flex justify-center items-center h-screen w-full">
-        <svg
-          className="w-8 h-8 text-gray-200 animate-spin dark:text-gray-600 fill-blue-600"
-          viewBox="0 0 100 101"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
-        >
-          <path d="M100 50.5908C100 78.2051 77.6142..." fill="currentColor" />
-          <path d="M93.9676 39.0409C96.393..." fill="currentFill" />
-        </svg>
-        <span className="sr-only">Loading...</span>
-      </div>
-    );
-  }
+  if (isLoading) return <LoadingSvg />;
 
   return (
     <div className="w-full min-h-screen bg-gray-100">

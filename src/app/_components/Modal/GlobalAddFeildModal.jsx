@@ -34,6 +34,7 @@ const GlobalAddFeildModal = ({
       }
     } catch (err) {
       toast.error("Something went wrong");
+      console.log(err);
     }
   };
 
@@ -41,6 +42,7 @@ const GlobalAddFeildModal = ({
     if (isFetchDataActive) {
       fetchDataFromAPI();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const handleChange = (e) => {

@@ -1,5 +1,6 @@
 import { memo, useEffect, useRef, useState } from "react";
 import { ImageIcon } from "lucide-react";
+import Image from "next/image";
 
 const BASE_IMAGE_URL = process.env.NEXT_PUBLIC_IMAGE_URL || "";
 
@@ -47,9 +48,11 @@ const ImageUploadButton = ({ onImageSelect, imageFile }) => {
       />
 
       {imagePath && (
-        <img
+        <Image
           src={imagePath}
           alt="Selected"
+          width={20}
+          height={15}
           className="w-20 h-15 rounded object-cover border"
         />
       )}

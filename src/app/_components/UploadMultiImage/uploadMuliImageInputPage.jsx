@@ -41,6 +41,7 @@ const UploadMuliImageInputPage = ({ handleCurriculum, curriculums }) => {
     if (curriculums) {
       updateCurriculum(curriculums);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [curriculums]);
 
   const addField = () => {
@@ -69,7 +70,7 @@ const UploadMuliImageInputPage = ({ handleCurriculum, curriculums }) => {
   };
 
   const removeField = (index) => {
-    const fieldToRemove = fields[index];
+    // const fieldToRemove = fields[index];
 
     const updatedFields = [...fields];
     updatedFields.splice(index, 1);
@@ -152,6 +153,7 @@ const UploadMuliImageInputPage = ({ handleCurriculum, curriculums }) => {
       console.log("Curriculum saved!");
     } catch (error) {
       console.log("Failed to upload image.");
+      console.log(error);
     }
   };
 
@@ -160,6 +162,7 @@ const UploadMuliImageInputPage = ({ handleCurriculum, curriculums }) => {
   // }, [fields]);
   useEffect(() => {
     handleCurriculum(savedCurriculums, savedImages);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [savedImages, savedCurriculums]);
 
   return (

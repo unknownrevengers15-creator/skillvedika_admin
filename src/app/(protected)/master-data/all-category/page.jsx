@@ -1,12 +1,13 @@
 "use client";
 
 import { toast } from "react-hot-toast";
-import React, { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback } from "react";
 import Table from "../../../_components/Table";
 import { fetchWithAuth } from "../../../_services/config";
 import { formatedDate } from "../../../_utils/utils";
 import ConfirmationModal from "../../../_components/Modal/ConfirmationModal";
 import GlobalAddFieldModal from "../../../_components/Modal/GlobalAddFeildModal";
+import LoadingSvg from "../../../_components/LoadingSvg";
 
 const AllCoursePage = () => {
   const [isLoading, setIsLoading] = useState(true);
@@ -30,6 +31,7 @@ const AllCoursePage = () => {
       }
     } catch (error) {
       toast.error("Something went wrong");
+      console.log(error);
     } finally {
       setIsLoading(false);
     }
@@ -37,6 +39,7 @@ const AllCoursePage = () => {
 
   useEffect(() => {
     fetchCategories();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fetchCategories]);
 
   const handleEdit = (category) => {
@@ -72,36 +75,13 @@ const AllCoursePage = () => {
       }
     } catch (error) {
       toast.error("Something went wrong", { id: loadingToast });
+      console.log(error);
     } finally {
       setConfirmModalOpen(false);
     }
   };
 
-  if (isLoading) {
-    return (
-      <div className="flex justify-center items-center h-screen w-full">
-        <div className="flex flex-col items-center">
-          <svg
-            aria-hidden="true"
-            className="w-8 h-8 text-gray-300 animate-spin fill-blue-600"
-            viewBox="0 0 100 101"
-            xmlns="http://www.w3.org/2000/svg"
-          >
-            <path
-              d="M100 50.59C100 78.205 77.614 100.591 50 100.591S0 78.205 0 50.591C0 22.977 22.386 0.591 50 0.591S100 22.977 100 50.59ZM9.08 50.59c0 22.599 18.32 40.919 40.92 40.919s40.919-18.32 40.919-40.919c0-22.599-18.319-40.919-40.919-40.919S9.08 27.991 9.08 50.59Z"
-              fill="currentColor"
-            />
-            <path
-              d="M93.968 39.04c2.425-.637 3.895-3.13 3.04-5.487-1.715-4.731-4.137-9.185-7.191-13.206-3.972-5.229-8.935-9.624-14.605-12.935-5.67-3.311-11.937-5.472-18.442-6.361-5.003-.684-10.072-.604-15.035.228-2.473.415-3.921 2.919-3.284 5.344.637 2.425 3.119 3.848 5.6 3.483 3.801-.559 7.669-.537 11.49-.015 5.324.728 10.453 2.497 15.093 5.206 4.64 2.709 8.702 6.306 11.952 10.585 2.333 3.071 4.215 6.45 5.596 10.035 0.902 2.34 3.361 3.802 5.787 3.165Z"
-              fill="currentFill"
-            />
-          </svg>
-          <span className="text-sm text-gray-500 mt-2">Loading...</span>
-        </div>
-      </div>
-    );
-  }
-
+  if (isLoading) return <LoadingSvg />;
   return (
     <div className="w-full min-h-screen bg-gray-100 ">
       <Table

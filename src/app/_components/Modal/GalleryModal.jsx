@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { Dialog, Tab } from "@headlessui/react";
 import toast from "react-hot-toast";
 import { fetchWithAuth, fetchWithAuthFormdata } from "../../_services/config";
+import Image from "next/image";
 
 const GalleryModal = ({ isOpen, onClose, onSelectImage, onUploadImage }) => {
   const [selectedTab, setSelectedTab] = useState(0);
@@ -85,6 +86,7 @@ const GalleryModal = ({ isOpen, onClose, onSelectImage, onUploadImage }) => {
       }
     } catch (error) {
       toast.error("Error uploading image.", { id: loadingUploadToast });
+      console.log(error);
     } finally {
       setLoading(false);
     }
@@ -175,9 +177,11 @@ const GalleryModal = ({ isOpen, onClose, onSelectImage, onUploadImage }) => {
                       className="relative group cursor-pointer"
                       onClick={() => handelSelectImage(item)}
                     >
-                      <img
+                      <Image
                         src={`${process.env.NEXT_PUBLIC_IMAGE_URL}${item.path}`}
                         alt={`Uploaded ${item.id}`}
+                        width={40}
+                        height={40}
                         className="w-full h-40 object-cover rounded-lg shadow-lg"
                       />
                     </div>
