@@ -1,11 +1,20 @@
-'use client';
+"use client";
 
 import React from "react";
 import Link from "next/link"; // Import Link for Next.js routing
 
-const Card = ({ title, value, icon: Icon, bgColor = "bg-blue-800", isClickable = false, link = "#" }) => {
+const Card = ({
+  title,
+  value,
+  icon: Icon,
+  bgColor = "bg-blue-800",
+  isClickable = false,
+  link = "#",
+}) => {
   // Common card styles
-  const cardClasses = `${bgColor} p-6 rounded-lg shadow-lg flex items-center space-x-4 cursor-${isClickable ? 'pointer' : 'default'}`;
+  const cardClasses = `${bgColor} p-6 rounded-lg shadow-lg flex items-center space-x-4 cursor-${
+    isClickable ? "pointer" : "default"
+  }`;
 
   // If the card is clickable, wrap it in a Link
   const CardContent = (
@@ -22,14 +31,8 @@ const Card = ({ title, value, icon: Icon, bgColor = "bg-blue-800", isClickable =
     </div>
   );
 
-  // If the card is clickable, return it wrapped in a Link
-  return isClickable ? (
-    <Link href={link}>
-      {CardContent}
-    </Link>
-  ) : (
-    CardContent
-  );
+  // If the card is clickable, return it wrapped in a Link asdsd
+  return isClickable ? <Link href={link}>{CardContent}</Link> : CardContent;
 };
 
 export default Card;
