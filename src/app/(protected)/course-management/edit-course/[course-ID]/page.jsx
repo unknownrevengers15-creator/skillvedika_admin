@@ -252,7 +252,7 @@ const EditCourse = () => {
     setCourseTopicArr(formNewData.course_topics);
     setCourseIncludeData(formNewData.course_curriculums);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [skillOptions]);
+  }, [skillOptions, courseOptions]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
