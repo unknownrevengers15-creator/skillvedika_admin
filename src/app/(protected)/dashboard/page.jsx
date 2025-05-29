@@ -116,6 +116,8 @@ const Dashboard = () => {
           }
           icon={IoSchool}
           bgColor="bg-blue-700"
+          isClickable={true}
+          link="/course-management/all-courses"
         />
         <Card
           title="Courses Active"
@@ -128,7 +130,7 @@ const Dashboard = () => {
           }
           icon={TbSchool}
           bgColor="bg-green-600"
-          isClickable={true}
+          isClickable={false}
           link="/course-management/all-courses"
         />
         <Card
@@ -142,7 +144,7 @@ const Dashboard = () => {
           }
           icon={TbSchoolOff}
           bgColor="bg-rose-500"
-          isClickable={true}
+          isClickable={false}
           link="/course-management/all-courses"
         />
       </div>
@@ -158,6 +160,8 @@ const Dashboard = () => {
           }
           icon={LiaBlogSolid}
           bgColor="bg-orange-600"
+          isClickable={true}
+          link="/blog-management/all-blogs"
         />
         <Card
           title="Total Leads "

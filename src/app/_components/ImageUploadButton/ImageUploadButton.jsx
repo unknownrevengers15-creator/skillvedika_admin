@@ -4,7 +4,7 @@ import Image from "next/image";
 
 const BASE_IMAGE_URL = process.env.NEXT_PUBLIC_IMAGE_URL || "";
 
-const ImageUploadButton = ({ onImageSelect, imageFile }) => {
+const ImageUploadButton = ({ onImageSelect, imageFile, isRequired, error }) => {
   const fileInputRef = useRef(null);
   const [imagePath, setImagePath] = useState("");
 
@@ -55,6 +55,9 @@ const ImageUploadButton = ({ onImageSelect, imageFile }) => {
           height={15}
           className="w-20 h-15 rounded object-cover border"
         />
+      )}
+      {isRequired && error && (
+        <p className="text-red-500 text-sm mt-1">{error}</p>
       )}
     </div>
   );

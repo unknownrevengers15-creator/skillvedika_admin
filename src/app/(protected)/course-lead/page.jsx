@@ -115,7 +115,7 @@ const CourseLead = () => {
           id: item?.id,
           student_name: item?.student_name || "",
           student_email: item?.student_email || "",
-          phone: item?.phone || "N/A",
+          phone: `${item?.calling_code}-${item?.phone}` || "N/A",
           course_name: item?.course_dtls?.course_name || "N/A",
           created_at: formatedDate(item?.created_at) || "",
         }))}

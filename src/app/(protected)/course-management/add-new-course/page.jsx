@@ -63,6 +63,7 @@ const CoursesPage = () => {
     ],
   });
   const [selectedDurationValue, setSelectedDurationValue] = useState("");
+  const [isCurriculumAdded, setCurriculumAdded] = useState(false);
   const [courseOptions, setCourseOption] = useState([]);
   const courseRating = [
     { id: 1, value: "1", label: "⭐ 1" },
@@ -256,6 +257,8 @@ const CoursesPage = () => {
   };
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setIsLoading(true);
+    if (!isCurriculumAdded) return;
     const formData = new FormData();
     const {
       id: _id,
@@ -301,6 +304,8 @@ const CoursesPage = () => {
     } catch (error) {
       console.error(error);
       toast.error("Network request error", { id: loadingToast });
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -570,6 +575,8 @@ const CoursesPage = () => {
           <UploadMuliImageInputPage
             // curriculums={courseIncludeData}
             handleCurriculum={handleCurriculum}
+            setCurriculumAdded={setCurriculumAdded}
+            isCurriculumAdded={isCurriculumAdded}
           />
 
           {/* ==================== Course Content Section =================== */}
@@ -656,12 +663,20 @@ const CoursesPage = () => {
           {/* ====================== Submit New Course =====================*/}
 
           <div className="mb-6 bg-white mt-6 p-4 border rounded-lg shadow-md">
+            {!isCurriculumAdded && (
+              <p className="text-red-500 my-3 text-sm mt-1">
+                Please add and save at least one curriculum before submitting
+                the form.
+              </p>
+            )}
             <button
               type="submit"
-              className={`bg-blue-500 text-white py-3 px-10 rounded-lg hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 ${
-                isLoading ? "opacity-50 cursor-not-allowed" : ""
+              disabled={isLoading || isCurriculumAdded === false}
+              className={`py-3 px-10 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors ${
+                isLoading || isCurriculumAdded === false
+                  ? "bg-black opacity-50 cursor-not-allowed"
+                  : "bg-blue-500 hover:bg-blue-600"
               }`}
-              disabled={isLoading}
             >
               {isLoading ? "Submitting..." : "Submit"}
             </button>

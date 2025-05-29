@@ -2,7 +2,12 @@ import { memo, useCallback, useEffect, useState } from "react";
 import ImageUploadButton from "../ImageUploadButton/ImageUploadButton";
 import { fetchWithAuthFormdata } from "../../_services/config";
 
-const UploadMuliImageInputPage = ({ handleCurriculum, curriculums }) => {
+const UploadMuliImageInputPage = ({
+  handleCurriculum,
+  curriculums,
+  setCurriculumAdded,
+  isCurriculumAdded,
+}) => {
   const [savedCurriculums, setSavedCurriculums] = useState([]);
   const [savedImages, setSavedImages] = useState([]);
   const [fields, setFields] = useState([
@@ -11,7 +16,8 @@ const UploadMuliImageInputPage = ({ handleCurriculum, curriculums }) => {
       curriculum: "",
       image: null,
       isSubmitButtonActive: true,
-      error: "", // To show unsaved warning
+      error: "", // curriculum error
+      imageError: "", // image validation error
     },
   ]);
 
@@ -29,6 +35,7 @@ const UploadMuliImageInputPage = ({ handleCurriculum, curriculums }) => {
         image: obj.image,
         isSubmitButtonActive: false,
         error: "",
+        imageError: "",
       };
     });
 
@@ -41,11 +48,14 @@ const UploadMuliImageInputPage = ({ handleCurriculum, curriculums }) => {
     if (curriculums) {
       updateCurriculum(curriculums);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [curriculums]);
+  }, [curriculums, updateCurriculum]);
+
+  useEffect(() => {
+    if (fields[0]?.curriculum?.length === 0 && setCurriculumAdded !== undefined)
+      setCurriculumAdded(false);
+  }, [fields]);
 
   const addField = () => {
-    // Check for unsaved field
     const hasUnsubmitted = fields.some((f) => f.isSubmitButtonActive);
     if (hasUnsubmitted) {
       const updatedFields = fields.map((f) =>
@@ -65,18 +75,15 @@ const UploadMuliImageInputPage = ({ handleCurriculum, curriculums }) => {
         image: null,
         isSubmitButtonActive: true,
         error: "",
+        imageError: "",
       },
     ]);
   };
 
   const removeField = (index) => {
-    // const fieldToRemove = fields[index];
-
     const updatedFields = [...fields];
     updatedFields.splice(index, 1);
     setFields(updatedFields);
-
-    // Remove from savedCurriculums and savedImages if already saved
     setSavedCurriculums((prev) =>
       prev.filter((_, i) => i !== index || fields[index].isSubmitButtonActive)
     );
@@ -95,22 +102,36 @@ const UploadMuliImageInputPage = ({ handleCurriculum, curriculums }) => {
   const handleImageChange = (index, file) => {
     const newFields = [...fields];
     newFields[index].image = file;
-    newFields[index].error = "";
+    newFields[index].imageError = "";
     setFields(newFields);
   };
 
   const handleSaveImage = async (id, index) => {
     const field = fields[index];
 
+    let hasError = false;
+
     if (!field.curriculum) {
+      hasError = true;
       const updatedFields = [...fields];
       updatedFields[index].error = "Curriculum name is required.";
       setFields(updatedFields);
-      return;
     }
 
+    if (
+      !field.image ||
+      (typeof field.image !== "string" && !(field.image instanceof File))
+    ) {
+      hasError = true;
+      const updatedFields = [...fields];
+      updatedFields[index].imageError = "Image is required.";
+      setFields(updatedFields);
+    }
+
+    if (hasError) return;
+
     try {
-      let imageResponse = savedImages[index]; // Default to previous image if not uploading
+      let imageResponse = savedImages[index];
 
       if (field.image instanceof File) {
         const formData = new FormData();
@@ -125,6 +146,9 @@ const UploadMuliImageInputPage = ({ handleCurriculum, curriculums }) => {
         );
 
         if (response.status === true) {
+          if (setCurriculumAdded !== undefined) {
+            setCurriculumAdded(true);
+          }
           imageResponse = response.data;
         } else {
           console.log(response.message || "Something went wrong.");
@@ -135,9 +159,9 @@ const UploadMuliImageInputPage = ({ handleCurriculum, curriculums }) => {
       const updatedFields = [...fields];
       updatedFields[index].isSubmitButtonActive = false;
       updatedFields[index].error = "";
+      updatedFields[index].imageError = "";
       setFields(updatedFields);
 
-      // Save/update curriculum and image
       setSavedCurriculums((prev) => {
         const updated = [...prev];
         updated[index] = field.curriculum;
@@ -157,13 +181,9 @@ const UploadMuliImageInputPage = ({ handleCurriculum, curriculums }) => {
     }
   };
 
-  // useEffect(() => {
-  //   console.log(fields, "fields");
-  // }, [fields]);
   useEffect(() => {
     handleCurriculum(savedCurriculums, savedImages);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [savedImages, savedCurriculums]);
+  }, [savedImages, savedCurriculums, handleCurriculum]);
 
   return (
     <div className="mt-6 bg-white p-6 rounded-lg shadow-md w-full">
@@ -187,9 +207,12 @@ const UploadMuliImageInputPage = ({ handleCurriculum, curriculums }) => {
               required
             />
           </div>
+          {field.error && (
+            <p className="text-red-500 text-sm mt-1">{field.error}</p>
+          )}
 
           <div
-            className={`mb-6 mt-6 space-y-4 ${
+            className={`mb-2 mt-6 space-y-4 ${
               !field.isSubmitButtonActive
                 ? "pointer-events-none opacity-50"
                 : ""
@@ -201,12 +224,10 @@ const UploadMuliImageInputPage = ({ handleCurriculum, curriculums }) => {
             <ImageUploadButton
               imageFile={field.image}
               onImageSelect={(file) => handleImageChange(index, file)}
+              isRequired={field.isSubmitButtonActive}
+              error={field.imageError}
             />
           </div>
-
-          {field.error && (
-            <p className="text-red-500 text-sm mt-2">{field.error}</p>
-          )}
 
           <div className="flex gap-5">
             {field.isSubmitButtonActive ? (
@@ -226,28 +247,38 @@ const UploadMuliImageInputPage = ({ handleCurriculum, curriculums }) => {
                     const updatedFields = [...fields];
                     updatedFields[index].isSubmitButtonActive = true;
                     setFields(updatedFields);
+                    if (setCurriculumAdded !== undefined) {
+                      setCurriculumAdded(false);
+                    }
                   }}
                 >
                   Edit Curriculum
                 </button>
-
-                <button
-                  className="bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600 transition"
-                  type="button"
-                  onClick={() => removeField(index)}
-                  disabled={fields.length <= 1}
-                >
-                  Remove Curriculum
-                </button>
+                {
+                  <button
+                    className={`px-4 py-2 rounded text-white transition  bg-red-500 hover:bg-red-600`}
+                    type="button"
+                    disabled={fields.length <= 1}
+                    onClick={() => removeField(index)}
+                  >
+                    Remove Curriculum
+                  </button>
+                }
               </div>
             )}
           </div>
         </div>
       ))}
 
-      <div className="mt-6 bg-white p-6 rounded-lg shadow-md flex gap-2 w-full">
+      <div className="mt-6 bg-white p-6 rounded-lg shadow-md flex flex-col gap-2 w-full">
+        {!isCurriculumAdded && isCurriculumAdded !== undefined && (
+          <p className="text-red-500 text-sm mt-1">
+            {`At least one curriculum is required. If you've entered one, please
+            save it before submitting.`}
+          </p>
+        )}
         <button
-          className={`px-5 py-2 rounded text-white transition ${
+          className={`px-5 py-2 rounded w-max text-white transition ${
             fields.some((f) => f.isSubmitButtonActive)
               ? "bg-gray-400 cursor-not-allowed"
               : "bg-blue-500 hover:bg-blue-600"
