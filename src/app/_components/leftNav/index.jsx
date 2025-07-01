@@ -47,6 +47,7 @@ const LeftNav = () => {
       children: [
         { title: "All Skills", url: "/master-data/all-skills" },
         { title: "All Categories", url: "/master-data/all-category" },
+        { title: "Popular Tags", url: "/master-data/popular-tags" },
       ],
     },
     {
