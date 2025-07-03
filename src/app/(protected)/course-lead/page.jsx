@@ -8,25 +8,29 @@ import { formatedDate } from "../../_utils/utils";
 import ConfirmationModal from "../../_components/Modal/ConfirmationModal";
 import StudentDetailsModal from "../../_components/Modal/StudentDetailsModal";
 import LoadingSvg from "../../_components/LoadingSvg";
+import { useRouter, useSearchParams } from "next/navigation";
+import Pagination from "@/app/_components/Pagination/Pagination";
 
 const CourseLead = () => {
+  const router = useRouter();
   const [isLoading, setIsLoading] = useState(true);
   const [data, setData] = useState([]);
   const [isConfirmModalOpen, setConfirmModalOpen] = useState(false);
   const [itemToDelete, setItemToDelete] = useState(null);
-  const [itemPerPage, setItemPerPage] = useState(10);
-  const [totalItem, setTotalItem] = useState(0);
-  const [currentPage, setCurrentPage] = useState(1);
+  const searchParams = useSearchParams();
+  const currentPageFromURL = parseInt(searchParams.get("page") || "1");
+  const [currentPage, setCurrentPage] = useState(currentPageFromURL);
+  const [TOTAL_PAGE, SET_TOTAL_PAGE] = useState(1);
   const [isViewModalOpen, setIsViewModalOpen] = useState(false);
   const [studentID, setStudentID] = useState("");
   const [isCofirmaSelectDeletModelOpen, setIsCofirmaSelectDeletModelOpen] =
     useState(false);
 
-  const fetchDataFromAPI = async (page = 1) => {
+  const fetchDataFromAPI = async () => {
     setIsLoading(true);
     try {
       const response = await fetchWithAuth(
-        `/admin/course/student-contact/listing?page=${page}`,
+        `/admin/course/student-contact/listing?page=${currentPage}`,
         {
           method: "GET",
           headers: { "Content-Type": "application/json" },
@@ -36,9 +40,7 @@ const CourseLead = () => {
       if (response.status) {
         const resData = response.data;
         setData(resData.data || []);
-        setItemPerPage(resData.per_page || 10);
-        setTotalItem(resData.total || 0);
-        setCurrentPage(page);
+        SET_TOTAL_PAGE(response?.data?.last_page);
       } else {
         toast.error(response.message || "Failed to fetch data");
       }
@@ -53,7 +55,11 @@ const CourseLead = () => {
   useEffect(() => {
     fetchDataFromAPI(1);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [currentPage]);
+
+  useEffect(() => {
+    setCurrentPage(currentPageFromURL);
+  }, [currentPageFromURL]);
 
   const handleDeleteClick = (student) => {
     setConfirmModalOpen(true);
@@ -91,12 +97,6 @@ const CourseLead = () => {
     setIsViewModalOpen(true);
   };
 
-  const handlePagination = (page) => {
-    if (page === currentPage) return;
-    setCurrentPage(page);
-    fetchDataFromAPI(page);
-  };
-
   const [selectedStudents, setSelectedStudents] = useState([]);
 
   const handleSelectionChange = (selectedRows) => {
@@ -107,6 +107,21 @@ const CourseLead = () => {
     console.log("Deleting selected items:", selectedItems);
     setIsCofirmaSelectDeletModelOpen(true);
   };
+
+  const handlePageChange = (page) => {
+    router.push(`/course-lead?page=${page}`);
+  };
+
+  const handlePrevPage = () => {
+    const newPage = Math.max(currentPage - 1, 1);
+    router.push(`/course-lead?page=${newPage}`);
+  };
+
+  const handleNextPage = () => {
+    const newPage = Math.min(currentPage + 1, TOTAL_PAGE);
+    router.push(`/course-lead?page=${newPage}`);
+  };
+
   const handleConfirmBulkDelete = async () => {
     // handleConfirmBulkDelete(selectedItems);
     const itemsListID = selectedStudents?.map((item) => {
@@ -128,13 +143,15 @@ const CourseLead = () => {
       if (response.status) {
         toast.success(response.message, { id: toastId });
         fetchDataFromAPI(currentPage);
-        setConfirmModalOpen(false);
+        setIsCofirmaSelectDeletModelOpen(false);
       } else {
         toast.error(response.message || "Failed to delete", { id: toastId });
       }
     } catch (error) {
       toast.error("Server error", { id: toastId });
       console.log(error);
+    } finally {
+      setIsCofirmaSelectDeletModelOpen(false);
     }
   };
 
@@ -192,21 +209,13 @@ const CourseLead = () => {
         handleSelectDelete={handleBulkDelete} // ✅ To trigger delete selected
       />
 
-      {/* Pagination */}
-      <div className="mt-5 flex items-center justify-center flex-wrap gap-3">
-        {Array.from({ length: Math.ceil(totalItem / itemPerPage) }, (_, i) => (
-          <button
-            key={"pagination-" + (i + 1)}
-            className={`py-2 px-3 rounded-lg border text-white ${
-              currentPage === i + 1 ? "bg-slate-900" : "bg-gray-400"
-            }`}
-            onClick={() => handlePagination(i + 1)}
-            disabled={isLoading}
-          >
-            {i + 1}
-          </button>
-        ))}
-      </div>
+      <Pagination
+        totalPages={TOTAL_PAGE}
+        currentPage={currentPage}
+        onPrevPage={handlePrevPage}
+        onNextPage={handleNextPage}
+        onPageChange={handlePageChange}
+      />
 
       {/* View Modal */}
       {isViewModalOpen && (

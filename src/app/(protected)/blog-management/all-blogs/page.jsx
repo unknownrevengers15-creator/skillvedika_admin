@@ -6,7 +6,8 @@ import Table from "../../../_components/Table";
 import { fetchWithAuth } from "../../../_services/config";
 import { formatedDate } from "../../../_utils/utils";
 import ConfirmationModal from "../../../_components/Modal/ConfirmationModal";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
+import Pagination from "../../../_components/Pagination/Pagination";
 import LoadingSvg from "../../../_components/LoadingSvg/index";
 
 const AllBlogPage = () => {
@@ -15,21 +16,26 @@ const AllBlogPage = () => {
   const [data, setData] = useState([]);
   const [isConfirmModalOpen, setConfirmModalOpen] = useState(false);
   const [itemToDelete, setItemToDelete] = useState(null);
-  const [itemPerPage, setItemPerPage] = useState(0);
-  const [totalItem, setTotalItem] = useState(0);
-  const [pageActive, setPageActive] = useState("page1");
+
+  const searchParams = useSearchParams();
+  const currentPageFromURL = parseInt(searchParams.get("page") || "1");
+  const [currentPage, setCurrentPage] = useState(currentPageFromURL);
+  const [TOTAL_PAGE, SET_TOTAL_PAGE] = useState(1);
+
   const fetchDataFromAPI = async (page) => {
     setIsLoading(true);
     try {
-      const response = await fetchWithAuth(`/admin/blog/listing?page=${page}`, {
-        method: "GET",
-        headers: { "Content-Type": "application/json" },
-      });
+      const response = await fetchWithAuth(
+        `/admin/blog/listing?page=${currentPage}`,
+        {
+          method: "GET",
+          headers: { "Content-Type": "application/json" },
+        }
+      );
 
       if (response.status) {
         setData(response?.data?.data);
-        setItemPerPage(response?.data?.per_page);
-        setTotalItem(response?.data?.total);
+        SET_TOTAL_PAGE(response?.data?.last_page);
       } else {
         toast.error(response.message);
       }
@@ -44,7 +50,11 @@ const AllBlogPage = () => {
   useEffect(() => {
     fetchDataFromAPI(1);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [currentPage]);
+
+  useEffect(() => {
+    setCurrentPage(currentPageFromURL);
+  }, [currentPageFromURL]);
 
   const handleEdit = (blog) => {
     router.push(`/blog-management/edit-blog/${blog.id}`);
@@ -53,6 +63,20 @@ const AllBlogPage = () => {
   const handelDelete = (blog) => {
     setConfirmModalOpen(true);
     setItemToDelete(blog);
+  };
+
+  const handlePageChange = (page) => {
+    router.push(`/blog-management/all-blogs?page=${page}`);
+  };
+
+  const handlePrevPage = () => {
+    const newPage = Math.max(currentPage - 1, 1);
+    router.push(`/blog-management/all-blogs?page=${newPage}`);
+  };
+
+  const handleNextPage = () => {
+    const newPage = Math.min(currentPage + 1, TOTAL_PAGE);
+    router.push(`/blog-management/all-blogs?page=${newPage}`);
   };
 
   const handelConfirmDelete = async () => {
@@ -76,12 +100,6 @@ const AllBlogPage = () => {
     } catch (error) {
       toast.error(error, { id: deleteLoadingToast });
     }
-  };
-
-  const handlePagination = (tabIndex, page) => {
-    setPageActive(tabIndex);
-    fetchDataFromAPI(page);
-    // setPageNumber(page);
   };
 
   if (isLoading) return <LoadingSvg />;
@@ -117,22 +135,13 @@ const AllBlogPage = () => {
         }}
       />
 
-      <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
-        {Array.from({ length: Math.ceil(totalItem / itemPerPage) }, (_, i) => {
-          return (
-            <button
-              key={"paginatuiob" + i}
-              tabIndex={`page${i + 1}`}
-              className={`py-2 px-3 rounded-lg border  text-white ${
-                pageActive === `page${i + 1}` ? "bg-slate-900" : "bg-gray-400"
-              }`}
-              onClick={() => handlePagination(`page${i + 1}`, i + 1)}
-            >
-              {i + 1}
-            </button>
-          );
-        })}
-      </div>
+      <Pagination
+        totalPages={TOTAL_PAGE}
+        currentPage={currentPage}
+        onPrevPage={handlePrevPage}
+        onNextPage={handleNextPage}
+        onPageChange={handlePageChange}
+      />
 
       {isConfirmModalOpen && (
         <ConfirmationModal
