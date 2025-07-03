@@ -8,6 +8,8 @@ import { formatedDate } from "../../../_utils/utils";
 import ConfirmationModal from "../../../_components/Modal/ConfirmationModal";
 import GlobalAddFieldModal from "../../../_components/Modal/GlobalAddFeildModal";
 import LoadingSvg from "../../../_components/LoadingSvg";
+import { useRouter, useSearchParams } from "next/navigation";
+import Pagination from "../../../_components/Pagination/Pagination";
 
 const AllCoursePage = () => {
   const [isLoading, setIsLoading] = useState(true);
@@ -17,15 +19,25 @@ const AllCoursePage = () => {
   const [isAddModalOpen, setAddModalOpen] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState(null);
 
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const currentPageFromURL = parseInt(searchParams.get("page") || "1");
+  const [currentPage, setCurrentPage] = useState(currentPageFromURL);
+  const [TOTAL_PAGE, SET_TOTAL_PAGE] = useState(1);
+
   const fetchCategories = useCallback(async () => {
     setIsLoading(true);
     try {
-      const response = await fetchWithAuth("/admin/category/listing", {
-        method: "GET",
-        headers: { "Content-Type": "application/json" },
-      });
+      const response = await fetchWithAuth(
+        `/admin/category/listing?page=${currentPage}`,
+        {
+          method: "GET",
+          headers: { "Content-Type": "application/json" },
+        }
+      );
       if (response.status) {
         setCategories(response?.data?.data || []);
+        SET_TOTAL_PAGE(response?.data?.last_page);
       } else {
         toast.error(response?.message || "Failed to fetch categories");
       }
@@ -35,12 +47,15 @@ const AllCoursePage = () => {
     } finally {
       setIsLoading(false);
     }
-  }, []);
+  }, [currentPage]);
 
   useEffect(() => {
     fetchCategories();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [fetchCategories]);
+  }, [fetchCategories, currentPage]);
+  useEffect(() => {
+    setCurrentPage(currentPageFromURL);
+  }, [currentPageFromURL]);
 
   const handleEdit = (category) => {
     setSelectedCategory(category);
@@ -50,6 +65,20 @@ const AllCoursePage = () => {
   const handleDelete = (category) => {
     setSelectedCategory(category);
     setConfirmModalOpen(true);
+  };
+
+  const handlePageChange = (page) => {
+    router.push(`/master-data/all-category?page=${page}`);
+  };
+
+  const handlePrevPage = () => {
+    const newPage = Math.max(currentPage - 1, 1);
+    router.push(`/master-data/all-category?page=${newPage}`);
+  };
+
+  const handleNextPage = () => {
+    const newPage = Math.min(currentPage + 1, TOTAL_PAGE);
+    router.push(`/master-data/all-category?page=${newPage}`);
   };
 
   const handleConfirmDelete = async () => {
@@ -104,6 +133,14 @@ const AllCoursePage = () => {
         isButton
         buttonLabel="Add New Category"
         onButtonClick={() => setAddModalOpen(true)}
+      />
+
+      <Pagination
+        totalPages={TOTAL_PAGE}
+        currentPage={currentPage}
+        onPrevPage={handlePrevPage}
+        onNextPage={handleNextPage}
+        onPageChange={handlePageChange}
       />
 
       {/* Modals */}

@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { toast } from "react-hot-toast";
-import Table from "../../_components/Table";
+import TableCheck from "../../_components/TableCheck";
 import { fetchWithAuth } from "../../_services/config";
 import { formatedDate } from "../../_utils/utils";
 import ConfirmationModal from "../../_components/Modal/ConfirmationModal";
@@ -19,6 +19,8 @@ const CourseLead = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [isViewModalOpen, setIsViewModalOpen] = useState(false);
   const [studentID, setStudentID] = useState("");
+  const [isCofirmaSelectDeletModelOpen, setIsCofirmaSelectDeletModelOpen] =
+    useState(false);
 
   const fetchDataFromAPI = async (page = 1) => {
     setIsLoading(true);
@@ -95,11 +97,52 @@ const CourseLead = () => {
     fetchDataFromAPI(page);
   };
 
+  const [selectedStudents, setSelectedStudents] = useState([]);
+
+  const handleSelectionChange = (selectedRows) => {
+    setSelectedStudents(selectedRows);
+    console.log(selectedStudents, "selected");
+  };
+  const handleBulkDelete = (selectedItems) => {
+    console.log("Deleting selected items:", selectedItems);
+    setIsCofirmaSelectDeletModelOpen(true);
+  };
+  const handleConfirmBulkDelete = async () => {
+    // handleConfirmBulkDelete(selectedItems);
+    const itemsListID = selectedStudents?.map((item) => {
+      return item?.id;
+    });
+
+    if (!itemsListID) return;
+
+    const toastId = toast.loading("Deleting student...");
+    try {
+      const response = await fetchWithAuth(
+        `/admin/course/student-contact/bulk-delete`,
+        {
+          method: "POST",
+          body: { id_list: JSON.stringify(itemsListID) },
+        }
+      );
+
+      if (response.status) {
+        toast.success(response.message, { id: toastId });
+        fetchDataFromAPI(currentPage);
+        setConfirmModalOpen(false);
+      } else {
+        toast.error(response.message || "Failed to delete", { id: toastId });
+      }
+    } catch (error) {
+      toast.error("Server error", { id: toastId });
+      console.log(error);
+    }
+  };
+
   if (isLoading) return <LoadingSvg />;
 
   return (
     <div className="w-full min-h-screen bg-gray-100">
-      <Table
+      {/* <Table
         heading="Course Leads"
         searchPlaceholder="Search student..."
         isButton={false}
@@ -121,6 +164,32 @@ const CourseLead = () => {
         }))}
         onView={handleViewClick}
         onDelete={handleDeleteClick}
+      /> */}
+
+      <TableCheck
+        heading="Course Leads"
+        searchPlaceholder="Search student..."
+        isButton={false}
+        columns={[
+          { key: "id", label: "ID" },
+          { key: "student_name", label: "Student Name" },
+          { key: "student_email", label: "Student Email" },
+          { key: "phone", label: "Student Phone" },
+          { key: "course_name", label: "Course Name" },
+          { key: "created_at", label: "Contacted On" },
+        ]}
+        data={data?.map((item) => ({
+          id: item?.id,
+          student_name: item?.student_name || "",
+          student_email: item?.student_email || "",
+          phone: `${item?.calling_code}-${item?.phone}` || "N/A",
+          course_name: item?.course_dtls?.course_name || "N/A",
+          created_at: formatedDate(item?.created_at) || "",
+        }))}
+        onView={handleViewClick}
+        onDelete={handleDeleteClick}
+        onSelectionChange={handleSelectionChange} // ✅ To track selection
+        handleSelectDelete={handleBulkDelete} // ✅ To trigger delete selected
       />
 
       {/* Pagination */}
@@ -154,9 +223,17 @@ const CourseLead = () => {
       {isConfirmModalOpen && (
         <ConfirmationModal
           isOpen={isConfirmModalOpen}
-          message="Are you sure you want to delete this Course?"
+          message="Are you sure you want to delete this Course Lead?"
           onConfirm={handleConfirmDelete}
           onCancel={() => setConfirmModalOpen(false)}
+        />
+      )}
+      {isCofirmaSelectDeletModelOpen && (
+        <ConfirmationModal
+          isOpen={isCofirmaSelectDeletModelOpen}
+          message="Are you sure you want to delete this Course Lead?"
+          onConfirm={handleConfirmBulkDelete}
+          onCancel={() => setIsCofirmaSelectDeletModelOpen(false)}
         />
       )}
     </div>

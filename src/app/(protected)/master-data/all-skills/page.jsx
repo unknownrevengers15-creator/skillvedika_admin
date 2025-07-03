@@ -8,6 +8,8 @@ import { formatedDate } from "../../../_utils/utils";
 import ConfirmationModal from "../../../_components/Modal/ConfirmationModal";
 import GlobalAddFeildModal from "../../../_components/Modal/GlobalAddFeildModal";
 import LoadingSvg from "../../../_components/LoadingSvg";
+import { useRouter, useSearchParams } from "next/navigation";
+import Pagination from "../../../_components/Pagination/Pagination";
 
 const AllSkill = () => {
   const [isLoading, setIsLoading] = useState(true);
@@ -17,16 +19,27 @@ const AllSkill = () => {
   const [isAddModalOpen, setAddModalOpen] = useState(false);
   const [itemToDelete, setItemToDelete] = useState(null);
   const [skillIdSelected, setSkillIdSelected] = useState(null);
+
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const currentPageFromURL = parseInt(searchParams.get("page") || "1");
+  const [currentPage, setCurrentPage] = useState(currentPageFromURL);
+  const [TOTAL_PAGE, SET_TOTAL_PAGE] = useState(1);
+
   const fetchDataFromAPI = async () => {
     setIsLoading(true);
     try {
-      const response = await fetchWithAuth("/admin/skill/listing", {
-        method: "GET",
-        headers: { "Content-Type": "application/json" },
-      });
+      const response = await fetchWithAuth(
+        `/admin/skill/listing?page=${currentPage}`,
+        {
+          method: "GET",
+          headers: { "Content-Type": "application/json" },
+        }
+      );
 
       if (response?.status) {
         setData(response?.data?.data);
+        SET_TOTAL_PAGE(response?.data?.last_page);
       } else {
         toast.error(response?.message);
       }
@@ -41,7 +54,11 @@ const AllSkill = () => {
   useEffect(() => {
     fetchDataFromAPI();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [currentPage]);
+
+  useEffect(() => {
+    setCurrentPage(currentPageFromURL);
+  }, [currentPageFromURL]);
 
   const handleEdit = (skill) => {
     setEditModalOpen(true);
@@ -51,6 +68,20 @@ const AllSkill = () => {
   const handelDelete = (category) => {
     setConfirmModalOpen(true);
     setItemToDelete(category);
+  };
+
+  const handlePageChange = (page) => {
+    router.push(`/master-data/all-skills?page=${page}`);
+  };
+
+  const handlePrevPage = () => {
+    const newPage = Math.max(currentPage - 1, 1);
+    router.push(`/master-data/all-skills?page=${newPage}`);
+  };
+
+  const handleNextPage = () => {
+    const newPage = Math.min(currentPage + 1, TOTAL_PAGE);
+    router.push(`/master-data/all-skills?page=${newPage}`);
   };
 
   const handelConfirmDelete = async () => {
@@ -104,6 +135,13 @@ const AllSkill = () => {
         onButtonClick={() => setAddModalOpen(true)}
       />
 
+      <Pagination
+        totalPages={TOTAL_PAGE}
+        currentPage={currentPage}
+        onPrevPage={handlePrevPage}
+        onNextPage={handleNextPage}
+        onPageChange={handlePageChange}
+      />
       {isConfirmModalOpen && (
         <ConfirmationModal
           isOpen={isConfirmModalOpen}

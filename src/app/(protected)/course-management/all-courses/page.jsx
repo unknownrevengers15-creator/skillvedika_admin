@@ -6,8 +6,9 @@ import Table from "../../../_components/Table";
 import { fetchWithAuth } from "../../../_services/config";
 import { formatedDate } from "../../../_utils/utils";
 import ConfirmationModal from "../../../_components/Modal/ConfirmationModal";
-import { useRouter } from "next/navigation";
 import LoadingSvg from "../../../_components/LoadingSvg";
+import { useRouter, useSearchParams } from "next/navigation";
+import Pagination from "@/app/_components/Pagination/Pagination";
 
 const AllCoursesPage = () => {
   const router = useRouter();
@@ -15,9 +16,13 @@ const AllCoursesPage = () => {
   const [data, setData] = useState([]);
   const [isConfirmModalOpen, setConfirmModalOpen] = useState(false);
   const [itemToDelete, setItemToDelete] = useState(null);
-  const [itemsPerPage, setItemsPerPage] = useState(10);
-  const [totalItems, setTotalItems] = useState(0);
-  const [currentPage, setCurrentPage] = useState(1);
+  // const [itemsPerPage, setItemsPerPage] = useState(10);
+  // const [totalItems, setTotalItems] = useState(0);
+
+  const searchParams = useSearchParams();
+  const currentPageFromURL = parseInt(searchParams.get("page") || "1");
+  const [currentPage, setCurrentPage] = useState(currentPageFromURL);
+  const [TOTAL_PAGE, SET_TOTAL_PAGE] = useState(1);
 
   const fetchDataFromAPI = async (page = 1) => {
     setIsLoading(true);
@@ -32,8 +37,9 @@ const AllCoursesPage = () => {
 
       if (response.status) {
         setData(response.data.data);
-        setItemsPerPage(response.data.per_page);
-        setTotalItems(response.data.total);
+        SET_TOTAL_PAGE(response?.data?.last_page);
+        // setItemsPerPage(response.data.per_page);
+        // setTotalItems(response.data.total);
       } else {
         toast.error(response.message);
       }
@@ -50,6 +56,10 @@ const AllCoursesPage = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentPage]);
 
+  useEffect(() => {
+    setCurrentPage(currentPageFromURL);
+  }, [currentPageFromURL]);
+
   const handleEdit = (course) => {
     router.push(`/course-management/edit-course/${course.id}`);
   };
@@ -57,6 +67,20 @@ const AllCoursesPage = () => {
   const handleDelete = (course) => {
     setConfirmModalOpen(true);
     setItemToDelete(course);
+  };
+
+  const handlePageChange = (page) => {
+    router.push(`/course-management/all-courses?page=${page}`);
+  };
+
+  const handlePrevPage = () => {
+    const newPage = Math.max(currentPage - 1, 1);
+    router.push(`/course-management/all-courses?page=${newPage}`);
+  };
+
+  const handleNextPage = () => {
+    const newPage = Math.min(currentPage + 1, TOTAL_PAGE);
+    router.push(`/course-management/all-courses?page=${newPage}`);
   };
 
   const handleConfirmDelete = async () => {
@@ -83,7 +107,7 @@ const AllCoursesPage = () => {
     }
   };
 
-  const totalPages = Math.ceil(totalItems / itemsPerPage);
+  // const totalPages = Math.ceil(totalItems / itemsPerPage);
 
   if (isLoading) return <LoadingSvg />;
 
@@ -116,7 +140,7 @@ const AllCoursesPage = () => {
         onButtonClick={() => router.push(`/course-management/add-new-course`)}
       />
 
-      {totalPages > 1 && (
+      {/* {totalPages > 1 && (
         <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
           {Array.from({ length: totalPages }, (_, i) => (
             <button
@@ -130,7 +154,14 @@ const AllCoursesPage = () => {
             </button>
           ))}
         </div>
-      )}
+      )} */}
+      <Pagination
+        totalPages={TOTAL_PAGE}
+        currentPage={currentPage}
+        onPrevPage={handlePrevPage}
+        onNextPage={handleNextPage}
+        onPageChange={handlePageChange}
+      />
 
       {isConfirmModalOpen && (
         <ConfirmationModal

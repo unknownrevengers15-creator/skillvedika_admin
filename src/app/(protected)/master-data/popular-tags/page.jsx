@@ -7,7 +7,9 @@ import { fetchWithAuth } from "../../../_services/config";
 import { formatedDate } from "../../../_utils/utils";
 import ConfirmationModal from "../../../_components/Modal/ConfirmationModal";
 import GlobalAddFieldModal from "../../../_components/Modal/GlobalAddFeildModal";
+import Pagination from "../../../_components/Pagination/Pagination";
 import LoadingSvg from "../../../_components/LoadingSvg";
+import { useRouter, useSearchParams } from "next/navigation";
 
 const PopularTagPage = () => {
   const [isLoading, setIsLoading] = useState(true);
@@ -17,15 +19,25 @@ const PopularTagPage = () => {
   const [isAddModalOpen, setAddModalOpen] = useState(false);
   const [popularTag, setPopularTag] = useState(null);
 
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const currentPageFromURL = parseInt(searchParams.get("page") || "1");
+  const [currentPage, setCurrentPage] = useState(currentPageFromURL);
+  const [TOTAL_PAGE, SET_TOTAL_PAGE] = useState(1);
+
   const fetchPopularTags = useCallback(async () => {
     setIsLoading(true);
     try {
-      const response = await fetchWithAuth("/admin/popular_tag/listing", {
-        method: "GET",
-        headers: { "Content-Type": "application/json" },
-      });
+      const response = await fetchWithAuth(
+        `/admin/popular_tag/listing?page=${currentPage}`,
+        {
+          method: "GET",
+          headers: { "Content-Type": "application/json" },
+        }
+      );
       if (response.status) {
         setAllTags(response?.data?.data || []);
+        SET_TOTAL_PAGE(response?.data?.last_page);
       } else {
         toast.error(response?.message || "Failed to fetch allTags");
       }
@@ -35,12 +47,15 @@ const PopularTagPage = () => {
     } finally {
       setIsLoading(false);
     }
-  }, []);
+  }, [currentPage]);
 
   useEffect(() => {
     fetchPopularTags();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [fetchPopularTags]);
+  }, [fetchPopularTags, currentPage]);
+  useEffect(() => {
+    setCurrentPage(currentPageFromURL);
+  }, [currentPageFromURL]);
 
   const handleEdit = (category) => {
     setPopularTag(category);
@@ -50,6 +65,20 @@ const PopularTagPage = () => {
   const handleDelete = (category) => {
     setPopularTag(category);
     setConfirmModalOpen(true);
+  };
+
+  const handlePageChange = (page) => {
+    router.push(`/master-data/popular-tags?page=${page}`);
+  };
+
+  const handlePrevPage = () => {
+    const newPage = Math.max(currentPage - 1, 1);
+    router.push(`/master-data/popular-tags?page=${newPage}`);
+  };
+
+  const handleNextPage = () => {
+    const newPage = Math.min(currentPage + 1, TOTAL_PAGE);
+    router.push(`/master-data/popular-tags?page=${newPage}`);
   };
 
   const handleConfirmDelete = async () => {
@@ -106,6 +135,13 @@ const PopularTagPage = () => {
         onButtonClick={() => setAddModalOpen(true)}
       />
 
+      <Pagination
+        totalPages={TOTAL_PAGE}
+        currentPage={currentPage}
+        onPrevPage={handlePrevPage}
+        onNextPage={handleNextPage}
+        onPageChange={handlePageChange}
+      />
       {/* Modals */}
       <ConfirmationModal
         isOpen={isConfirmModalOpen}
