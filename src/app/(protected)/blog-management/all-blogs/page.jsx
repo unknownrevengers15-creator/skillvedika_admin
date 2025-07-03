@@ -22,7 +22,7 @@ const AllBlogPage = () => {
   const [currentPage, setCurrentPage] = useState(currentPageFromURL);
   const [TOTAL_PAGE, SET_TOTAL_PAGE] = useState(1);
 
-  const fetchDataFromAPI = async (page) => {
+  const fetchDataFromAPI = async () => {
     setIsLoading(true);
     try {
       const response = await fetchWithAuth(
